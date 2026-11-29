@@ -327,12 +327,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .vs-cell { position: relative; isolation: isolate; display: grid; align-content: center; margin: 0; padding: 0.85rem 0.95rem; overflow: hidden; border-radius: var(--radius-sm); font-size: 0.92rem; line-height: 1.45; }
 .vs-them { border: 1px dashed var(--line); color: var(--muted); background: var(--paper); }
 .vs-voca { grid-template-columns: 3.1rem minmax(0, 1fr); align-items: center; column-gap: 0.75rem; border: 1px solid var(--teal); color: var(--ink); background: var(--mint-soft); }
-.vs-voca .vs-label { grid-column: 1 / -1; }
 .vs-voca::before { position: absolute; inset: 0; z-index: -1; content: ""; background: var(--mint); transform-origin: left center; transition: transform 700ms var(--ease) 250ms; }
 .js-ready .vs-row:not(.is-visible) .vs-voca::before { transform: scaleX(0); }
 .vs-label { display: block; margin-bottom: 0.35rem; font-family: var(--mono); font-size: 0.58rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 .vs-them .vs-label { color: var(--faint); }
-.vs-voca .vs-label { color: var(--teal); }
+.vs-voca .vs-label { grid-column: 1 / -1; color: var(--teal); }
 .vs-dots { display: flex; gap: 0.18rem; }
 .vs-dots i { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--teal); animation: pop 2.6s var(--ease) infinite alternate; }
 .vs-dots i:nth-child(2) { animation-delay: 0.2s; }
@@ -497,8 +496,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .story-row-reverse { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); grid-template-areas: "visual ." "visual index" "visual copy" "visual ."; }
   .story-index { grid-area: index; }
   .story-copy { grid-area: copy; }
-  .story-visual { grid-area: visual; }
-  .story-visual { min-height: 17rem; }
+  .story-visual { grid-area: visual; min-height: 17rem; }
   .path-diagram { grid-template-columns: minmax(0, 1fr) minmax(6rem, 0.5fr) minmax(0, 0.75fr); align-items: center; }
   .pd-link { justify-self: stretch; width: auto; height: 0; border-top: 2px dashed var(--line-dark); border-left: 0; }
   .pd-link .pd-dot { margin: -0.4rem 0 0 -0.35rem; }
