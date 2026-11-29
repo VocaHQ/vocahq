@@ -92,6 +92,11 @@
   <a class="skip-link" href="#main">Skip to content</a>
 
   <svg class="sr-only" aria-hidden="true" focusable="false">
+    <symbol id="icon-device" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 5h14a1 1 0 0 1 1 1v9H4V6a1 1 0 0 1 1-1zM2 19h20"/></symbol>
+    <symbol id="icon-code" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="icon-no-account" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5a7.5 7.5 0 0 1 11.6-6.3M3 3l18 18"/></symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></symbol>
+    <symbol id="icon-chip" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></symbol>
     <symbol id="icon-mic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol>
   </svg>
 
@@ -280,12 +285,12 @@
             <li class="vs-row reveal">
               <h3>The speech-to-text model</h3>
               <p class="vs-cell vs-them"><span class="vs-label">Built-in</span>Comes with the system.</p>
-              <p class="vs-cell vs-voca"><span class="vs-label">Voca</span><span class="vs-glyph" aria-hidden="true">◇</span>Open models, on your device or your own hardware.</p>
+              <p class="vs-cell vs-voca"><span class="vs-label">Voca</span><span class="vs-glyph" aria-hidden="true"><svg width="20" height="20" focusable="false"><use href="#icon-chip"></use></svg></span>Open models, on your device or your own hardware.</p>
             </li>
             <li class="vs-row reveal">
               <h3>The code</h3>
               <p class="vs-cell vs-them"><span class="vs-label">Built-in</span>Closed source.</p>
-              <p class="vs-cell vs-voca"><span class="vs-label">Voca</span><span class="vs-glyph" aria-hidden="true">&lt;/&gt;</span>Open source. Read it, fork it, fix it.</p>
+              <p class="vs-cell vs-voca"><span class="vs-label">Voca</span><span class="vs-glyph" aria-hidden="true"><svg width="20" height="20" focusable="false"><use href="#icon-code"></use></svg></span>Open source. Read it, fork it, fix it.</p>
             </li>
           </ul>
           <p class="vs-note">Built-in dictation varies by device, OS version and language.</p>
@@ -348,12 +353,12 @@
           <h2 id="principles-title">Small tools. <em>Clear boundaries.</em></h2>
         </div>
         <ul class="principles-grid">
-          <li class="reveal"><span class="principle-glyph" aria-hidden="true">⌂</span><strong>On-device first</strong></li>
-          <li class="reveal"><span class="principle-glyph" aria-hidden="true">&lt;/&gt;</span><strong>Free and open source</strong></li>
-          <li class="reveal"><span class="principle-glyph principle-glyph-cursor" aria-hidden="true">Aa</span><strong>Types where you type</strong></li>
-          <li class="reveal"><span class="principle-glyph" aria-hidden="true">∅</span><strong>No Voca account</strong></li>
-          <li class="reveal"><span class="principle-glyph principle-glyph-dots" aria-hidden="true"><i></i><i></i><i></i></span><strong>Honest status labels</strong></li>
-          <li class="reveal"><span class="principle-glyph" aria-hidden="true">✦</span><strong>Built in public</strong></li>
+          <li class="reveal"><span class="principle-glyph" aria-hidden="true"><svg width="22" height="22" focusable="false"><use href="#icon-device"></use></svg></span><strong>On-device first</strong><p>Speech-to-text runs on your phone or computer by default.</p></li>
+          <li class="reveal"><span class="principle-glyph" aria-hidden="true"><svg width="22" height="22" focusable="false"><use href="#icon-code"></use></svg></span><strong>Free and open source</strong><p>Every project names its license. Read the code.</p></li>
+          <li class="reveal"><span class="principle-glyph principle-glyph-cursor" aria-hidden="true">Aa</span><strong>Types where you type</strong><p>Text goes into the app you already use, where the platform allows.</p></li>
+          <li class="reveal"><span class="principle-glyph" aria-hidden="true"><svg width="22" height="22" focusable="false"><use href="#icon-no-account"></use></svg></span><strong>No Voca account</strong><p>Nothing to sign up for before you start talking.</p></li>
+          <li class="reveal"><span class="principle-glyph principle-glyph-dots" aria-hidden="true"><i></i><i></i><i></i></span><strong>Honest status labels</strong><p>Beta says beta. Unsigned says unsigned.</p></li>
+          <li class="reveal"><span class="principle-glyph" aria-hidden="true"><svg width="22" height="22" focusable="false"><use href="#icon-eye"></use></svg></span><strong>Built in public</strong><p>Issues and pull requests happen in the open on GitHub.</p></li>
         </ul>
       </div>
     </section>
@@ -380,35 +385,35 @@
               <div class="tile-head"><span class="tile-icon"><img src="assets/icons/linux.svg" alt="" width="22" height="22"></span><h3>VocaLinux</h3><span class="status status-available"><i aria-hidden="true"></i> available now</span></div>
               <p>Voice typing for Linux desktops.</p>
               <p class="product-requirement">X11 + Wayland · AGPL-3.0</p>
-              <div class="product-actions"><a class="button button-dark button-small" href="https://vocalinux.com/" rel="noopener noreferrer">Visit VocaLinux <span aria-hidden="true">↗</span></a><a class="text-link" href="https://github.com/VocaHQ/vocalinux" rel="noopener noreferrer">source</a></div>
+              <div class="product-actions"><a class="button button-dark button-small" href="https://vocalinux.com/" rel="noopener noreferrer">Visit VocaLinux <span aria-hidden="true">↗</span></a><span class="product-links"><a class="text-link" href="https://github.com/VocaHQ/vocalinux" rel="noopener noreferrer">source</a></span></div>
             </article>
 
             <article class="product-tile reveal">
               <div class="tile-head"><span class="tile-icon"><img src="assets/icons/apple.svg" alt="" width="22" height="22"></span><h3>VocaMac</h3><span class="status status-available"><i aria-hidden="true"></i> available now</span></div>
               <p>A menu bar app for Apple Silicon Macs.</p>
               <p class="product-requirement">macOS 14+ · Apple Silicon · Homebrew or DMG · AGPL-3.0</p>
-              <div class="product-actions"><a class="button button-dark button-small" href="https://vocamac.com/" rel="noopener noreferrer">Visit VocaMac <span aria-hidden="true">↗</span></a><a class="text-link" href="https://github.com/VocaHQ/vocamac" rel="noopener noreferrer">source</a></div>
+              <div class="product-actions"><a class="button button-dark button-small" href="https://vocamac.com/" rel="noopener noreferrer">Visit VocaMac <span aria-hidden="true">↗</span></a><span class="product-links"><a class="text-link" href="https://github.com/VocaHQ/vocamac" rel="noopener noreferrer">source</a></span></div>
             </article>
 
             <article class="product-tile reveal">
               <div class="tile-head"><span class="tile-icon tile-icon-pair"><img src="assets/icons/apple.svg" alt="" width="18" height="18"><img src="assets/icons/android.svg" alt="" width="18" height="18"></span><h3>VocaPhone</h3><span class="status status-phone"><i aria-hidden="true"></i> Android beta / iOS TestFlight</span></div>
               <p>A private voice keyboard for iPhone and Android.</p>
               <p class="product-requirement">Android 13+ beta · iOS 17+ TestFlight (1,000 seats) or source build · AGPL-3.0</p>
-              <div class="product-actions"><a class="button button-dark button-small" href="https://vocaphone.vocahq.com/" rel="noopener noreferrer">Visit VocaPhone <span aria-hidden="true">↗</span></a><a class="button button-outline button-small button-store" href="https://github.com/VocaHQ/vocaphone/releases" rel="noopener noreferrer"><img src="assets/icons/android.svg" alt="" width="16" height="16">Android releases</a><a class="button button-outline button-small button-store" href="https://testflight.apple.com/join/wd85wQ3W" rel="noopener noreferrer"><img src="assets/icons/apple.svg" alt="" width="16" height="16">TestFlight</a><a class="text-link" href="https://vocaphone.vocahq.com/iphone/" rel="noopener noreferrer">iPhone guide</a><a class="text-link" href="https://github.com/VocaHQ/vocaphone" rel="noopener noreferrer">source</a></div>
+              <div class="product-actions"><a class="button button-dark button-small" href="https://vocaphone.vocahq.com/" rel="noopener noreferrer">Visit VocaPhone <span aria-hidden="true">↗</span></a><a class="button button-outline button-small button-store" href="https://github.com/VocaHQ/vocaphone/releases" rel="noopener noreferrer"><img src="assets/icons/android.svg" alt="" width="16" height="16">Android releases</a><a class="button button-outline button-small button-store" href="https://testflight.apple.com/join/wd85wQ3W" rel="noopener noreferrer"><img src="assets/icons/apple.svg" alt="" width="16" height="16">TestFlight</a><span class="product-links"><a class="text-link" href="https://vocaphone.vocahq.com/iphone/" rel="noopener noreferrer">iPhone guide</a><a class="text-link" href="https://github.com/VocaHQ/vocaphone" rel="noopener noreferrer">source</a></span></div>
             </article>
 
             <article class="product-tile reveal">
               <div class="tile-head"><span class="tile-icon"><img src="assets/icons/windows.svg" alt="" width="22" height="22"></span><h3>VocaWin</h3><span class="status status-beta"><i aria-hidden="true"></i> beta</span></div>
               <p>Unsigned Windows beta. SmartScreen will warn; try it and file issues.</p>
               <p class="product-requirement">latest tagged v0.1.1-beta · unsigned NSIS · not a signed shipping build · AGPL-3.0-or-later</p>
-              <div class="product-actions"><a class="button button-dark button-small" href="https://vocawin.com/" rel="noopener noreferrer">Visit VocaWin <span aria-hidden="true">↗</span></a><a class="text-link" href="https://github.com/VocaHQ/vocawin/releases/tag/v0.1.1-beta" rel="noopener noreferrer">releases</a><a class="text-link" href="https://github.com/VocaHQ/vocawin" rel="noopener noreferrer">source</a></div>
+              <div class="product-actions"><a class="button button-dark button-small" href="https://vocawin.com/" rel="noopener noreferrer">Visit VocaWin <span aria-hidden="true">↗</span></a><span class="product-links"><a class="text-link" href="https://github.com/VocaHQ/vocawin/releases/tag/v0.1.1-beta" rel="noopener noreferrer">releases</a><a class="text-link" href="https://github.com/VocaHQ/vocawin" rel="noopener noreferrer">source</a></span></div>
             </article>
 
             <article class="product-tile product-tile-gateway reveal" id="gateway-card">
               <div class="tile-head"><span class="tile-icon"><img src="assets/icons/server.svg" alt="" width="22" height="22"></span><h3>VocaGateway</h3><span class="status status-beta"><i aria-hidden="true"></i> beta</span></div>
               <p>Optional self-hosted compute for Voca clients. Pair with a QR code.</p>
               <p class="product-requirement">tagged try v0.1.0 · native macOS or Linux · Docker Compose on Linux amd64/arm64 · no packaged installer · AGPL-3.0</p>
-              <div class="product-actions"><a class="button button-dark button-small" href="https://vocagateway.vocahq.com/" rel="noopener noreferrer">Visit VocaGateway <span aria-hidden="true">↗</span></a><a class="text-link" href="https://github.com/VocaHQ/vocagateway/releases/tag/v0.1.0" rel="noopener noreferrer">releases</a><a class="text-link" href="https://github.com/VocaHQ/vocagateway" rel="noopener noreferrer">source</a></div>
+              <div class="product-actions"><a class="button button-dark button-small" href="https://vocagateway.vocahq.com/" rel="noopener noreferrer">Visit VocaGateway <span aria-hidden="true">↗</span></a><span class="product-links"><a class="text-link" href="https://github.com/VocaHQ/vocagateway/releases/tag/v0.1.0" rel="noopener noreferrer">releases</a><a class="text-link" href="https://github.com/VocaHQ/vocagateway" rel="noopener noreferrer">source</a></span></div>
             </article>
           </div>
         </div>
@@ -435,7 +440,8 @@
             <p class="section-kicker">come build the family</p>
             <h2 id="contribute-title">Build it <em>with us.</em></h2>
             <p>Read the source, open an issue, or send a pull request.</p>
-            <div class="contribute-actions"><a class="button button-primary" href="https://github.com/VocaHQ" rel="noopener noreferrer">Open the GitHub org <span aria-hidden="true">↗</span></a><a class="button button-outline" href="https://discord.gg/t6muquAJbm" rel="noopener noreferrer">Join Discord <span aria-hidden="true">↗</span></a><a class="button button-outline" href="mailto:hello@vocahq.com">hello@vocahq.com</a></div>
+            <div class="contribute-actions"><a class="button button-primary" href="https://github.com/VocaHQ" rel="noopener noreferrer">Open the GitHub org <span aria-hidden="true">↗</span></a><a class="button button-outline" href="https://discord.gg/t6muquAJbm" rel="noopener noreferrer">Join Discord <span aria-hidden="true">↗</span></a></div>
+            <p class="contribute-mail">Or write to <a href="mailto:hello@vocahq.com">hello@vocahq.com</a></p>
           </div>
           <div class="contribute-art">
             <img src="assets/illustrations/contribute-flow.svg" width="680" height="500" alt="An animated code contribution moving from an idea through review to a merged pull request" loading="lazy" decoding="async">
