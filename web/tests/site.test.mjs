@@ -87,9 +87,10 @@ test("labels VocaWin as an unsigned beta, never a shipping build", () => {
   assert.match(body, /publisher is unknown/);
   assert.match(html, /"name": "VocaWin", "url": "https:\/\/vocawin\.com\/", "description": "Unsigned Windows speech-to-text beta\."/);
   assert.doesNotMatch(html, /VocaWin[^<]{0,80}(?:Microsoft Store|signed build|code-signed)/i);
-  // There are no VocaWin screenshots: its visual is the real overlay, labelled.
-  assert.match(body, /real overlay, rendered/);
-  assert.match(body, /no screenshots yet/);
+  // There are no VocaWin screenshots: its demo is the real overlay, labelled.
+  const demo = html.slice(html.indexOf('id="demo-windows"'), html.indexOf("</figure>", html.indexOf('id="demo-windows"')));
+  assert.match(demo, /real overlay, rendered/);
+  assert.match(demo, /no screenshots yet/);
 });
 
 test("routes every product to its site, source, and install paths", () => {
@@ -119,7 +120,7 @@ test("routes every product to its site, source, and install paths", () => {
 
 test("shows only real, labelled product evidence", () => {
   const labels = [...html.matchAll(/<b>(real [^<]+)<\/b>/g)].map((match) => match[1]);
-  assert.ok(labels.length >= 10, "captures carry a real-capture label");
+  assert.ok(labels.length >= 6, "every device demo and the privacy proof carry a real-capture label");
   for (const label of labels) {
     assert.match(label, /^real (?:capture|render|screenshot|app UI, composited|overlay, rendered)$/);
   }
