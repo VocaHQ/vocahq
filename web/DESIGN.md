@@ -37,23 +37,26 @@ own device, on whatever you own.
 
 ## Page order
 
-1. **Hero.** Wordmark, one line, two actions (pick your device, how privacy
-   works), and a demo stage: one "you say" bubble, a real capture per device
-   (Mac, Android, iPhone, Linux, Windows) and chips for what changed
-   (um → gone, ten → 10, three thirty → 3:30).
-2. **Pick your device** (`#devices`). One card per product with a real visual,
-   its status and license from `PRODUCT.md`, short facts, and the right links
-   (product site, stores, source). VocaGateway is a wider, dashed card: it is
-   optional infrastructure on a machine you run, not an app on your device.
-3. **How it works.** Three numbered steps in normal flow.
-4. **Heard vs typed.** Real transcripts from the sibling sites; each card names
+1. **Hero** (`#get` is its demo). The wordmark types "voca" in other scripts
+   while a row of language chips lights up the one being typed; then one line
+   and two actions (pick your device, how privacy works). The demo stage is
+   the one place to pick a device: buttons for Mac, Android, iPhone, Linux and
+   Windows, one "you say" bubble, a real capture per device, chips for what
+   changed (um → gone, ten → 10, three thirty → 3:30), and under it a row
+   with that app's status and license from `PRODUCT.md`, a short line of
+   facts, and where to get it (product site, stores) and its source. Without
+   JavaScript every row is listed.
+2. **How it works.** Three numbered steps in normal flow.
+3. **Heard vs typed.** Real transcripts from the sibling sites; each card names
    the app it came from, because features differ per app.
-5. **Privacy.** Code-native route diagrams: on your device (default) and a
-   gateway you run (optional, not on-device), plus a real capture of the switch.
-6. **Open source.** Principles, the repositories with their licenses, GitHub
+4. **Privacy.** Code-native route diagrams: on your device (default) and a
+   gateway you run (optional, not on-device), plus a real capture of the
+   switch. The gateway route carries VocaGateway's status, license and links:
+   it is optional infrastructure on a machine you run, not an app on a device.
+5. **Open source.** Principles, the repositories with their licenses, GitHub
    org, Discord, and email.
-7. **Supported by.** The grant credits, wording and links unchanged.
-8. **FAQ, family strip, wordmark footer.**
+6. **Supported by.** The grant credits, wording and links unchanged.
+7. **FAQ, family strip, wordmark footer** (the footer wordmark types too).
 
 ## Tokens
 
