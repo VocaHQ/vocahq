@@ -143,6 +143,71 @@
       }
     }
     updateTour();
+    updateWordmark();
+  }
+
+  // ---- footer wordmark: "voca" typed in some of the scripts the apps -------
+  // speak. Only while on screen and motion is allowed; otherwise it rests on
+  // "voca". The wordmark is decorative (aria-hidden), so nothing is announced.
+  const wordmark = document.querySelector("[data-wordmark-type]");
+  const wordmarkCaret = wordmark?.parentElement.querySelector(".caret");
+  const wordmarkWords = [
+    ["voca", "en"], ["вока", "ru"], ["ヴォカ", "ja"], ["वोका", "hi"], ["보카", "ko"],
+    ["βόκα", "el"], ["沃卡", "zh"], ["ভোকা", "bn"], ["โวคา", "th"],
+  ];
+  const graphemes = (word) =>
+    "Segmenter" in Intl
+      ? [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(word)].map((part) => part.segment)
+      : Array.from(word);
+  let wordmarkTimer = 0;
+  let wordmarkRunning = false;
+  let wordmarkIndex = 0;
+
+  function restWordmark() {
+    window.clearTimeout(wordmarkTimer);
+    wordmarkRunning = false;
+    wordmarkIndex = 0;
+    if (wordmark) {
+      wordmark.textContent = "voca";
+      wordmark.lang = "en";
+    }
+  }
+
+  function runWordmark() {
+    const [word] = wordmarkWords[wordmarkIndex];
+    const next = wordmarkWords[(wordmarkIndex + 1) % wordmarkWords.length];
+    let shown = graphemes(word);
+    const target = graphemes(next[0]);
+    const step = (fn, delay) => { wordmarkTimer = window.setTimeout(fn, delay); };
+    const erase = () => {
+      shown = shown.slice(0, -1);
+      wordmark.textContent = shown.join("");
+      if (shown.length) step(erase, 70);
+      else step(type, 260);
+    };
+    let typed = 0;
+    const type = () => {
+      if (typed === 0) wordmark.lang = next[1];
+      typed += 1;
+      wordmark.textContent = target.slice(0, typed).join("");
+      if (typed < target.length) step(type, 150);
+      else {
+        wordmarkIndex = (wordmarkIndex + 1) % wordmarkWords.length;
+        step(runWordmark, 0);
+      }
+    };
+    step(erase, 2200);
+  }
+
+  function updateWordmark() {
+    if (!wordmark || !wordmarkCaret) return;
+    const on = motionAllowed() && inView.get(wordmarkCaret) === true;
+    if (on && !wordmarkRunning) {
+      wordmarkRunning = true;
+      runWordmark();
+    } else if (!on && wordmarkRunning) {
+      restWordmark();
+    }
   }
 
   // Motion is watched from the first moment it is allowed: on load, or later
@@ -245,6 +310,7 @@
       for (const video of loops) video.pause();
       for (const node of animated) node.classList.remove("is-playing");
       window.clearTimeout(tourTimer);
+      restWordmark();
       if (toggle) toggle.hidden = true;
     } else {
       allowMotion();

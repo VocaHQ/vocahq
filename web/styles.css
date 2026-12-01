@@ -572,6 +572,7 @@ mark {
 }
 
 .device-rail {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -2205,12 +2206,19 @@ mark {
   padding-bottom: 0.1em;
   color: var(--wordmark);
   font-family: var(--font-display);
+  height: 1.12em; /* steady while the typed word changes script */
   font-size: clamp(90px, 26vw, 330px);
   font-weight: 700;
   letter-spacing: -0.065em;
   line-height: 1;
   white-space: nowrap;
   user-select: none;
+}
+
+/* The typed word changes script: joined scripts (Devanagari, Bengali, Thai)
+   and CJK keep their natural spacing. */
+.footer-wordmark :is(:lang(hi), :lang(bn), :lang(th), :lang(ja), :lang(ko), :lang(zh)) {
+  letter-spacing: 0;
 }
 
 .footer-wordmark .caret {
