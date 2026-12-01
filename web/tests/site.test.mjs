@@ -11,7 +11,11 @@ const product = await readFile(join(root, "..", "PRODUCT.md"), "utf8");
 const ogSource = await readFile(join(root, "assets/og/src/og-default.html"), "utf8");
 const ogImage = await readFile(join(root, "assets/og/og-default.png"));
 
-const text = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+// Visible words only, for wording checks: drop the JSON-LD block, then split
+// on tags. This is test input from our own file, not sanitization.
+const ldStart = html.indexOf('<script type="application/ld+json">');
+const ldEnd = html.indexOf("</script>", ldStart) + "</script>".length;
+const text = (html.slice(0, ldStart) + html.slice(ldEnd)).split(/<[^>]*>/).join(" ").split(/\s+/).join(" ");
 const ids = [...html.matchAll(/\sid="([a-z0-9-]+)"/gi)].map((match) => match[1]);
 const internalHashes = [...html.matchAll(/(?:href|aria-describedby|aria-controls|aria-labelledby)="#?([a-z0-9-]+)"/gi)]
   .filter((match) => !/^(?:https?|mailto)/.test(match[1]))
