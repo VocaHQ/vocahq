@@ -143,15 +143,16 @@
       }
     }
     updateTour();
-    updateWordmark();
+    updateTypers();
   }
 
-  // ---- footer wordmark: "voca" typed in some of the scripts the apps -------
-  // speak. Only while on screen and motion is allowed; otherwise it rests on
-  // "voca". The wordmark is decorative (aria-hidden), so nothing is announced.
-  const wordmark = document.querySelector("[data-wordmark-type]");
-  const wordmarkCaret = wordmark?.parentElement.querySelector(".caret");
-  const wordmarkWords = [
+  // ---- "voca", typed in some of the scripts the apps speak -----------------
+  // The hero wordmark and the footer wordmark erase and retype "voca" in
+  // another script. In the hero the mic rings pulse while it "listens" and
+  // the language row lights up the one being typed. Only while on screen and
+  // motion is allowed; otherwise both rest on "voca". Both are decorative
+  // (aria-hidden); the heading's accessible name stays "voca".
+  const vocaWords = [
     ["voca", "en"], ["вока", "ru"], ["ヴォカ", "ja"], ["वोका", "hi"], ["보카", "ko"],
     ["βόκα", "el"], ["沃卡", "zh"], ["ভোকা", "bn"], ["โวคา", "th"],
   ];
@@ -159,55 +160,106 @@
     "Segmenter" in Intl
       ? [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(word)].map((part) => part.segment)
       : Array.from(word);
-  let wordmarkTimer = 0;
-  let wordmarkRunning = false;
-  let wordmarkIndex = 0;
 
-  function restWordmark() {
-    window.clearTimeout(wordmarkTimer);
-    wordmarkRunning = false;
-    wordmarkIndex = 0;
-    if (wordmark) {
-      wordmark.textContent = "voca";
-      wordmark.lang = "en";
+  function vocaTyper(text, { onPhase = () => {}, hold = 2400 } = {}) {
+    let timer = 0;
+    let index = 0;
+    let running = false;
+    const step = (fn, delay) => { timer = window.setTimeout(fn, delay); };
+
+    function cycle() {
+      const next = vocaWords[(index + 1) % vocaWords.length];
+      const target = graphemes(next[0]);
+      let shown = graphemes(vocaWords[index][0]);
+      let typed = 0;
+      const erase = () => {
+        shown = shown.slice(0, -1);
+        text.textContent = shown.join("");
+        if (shown.length) step(erase, 60);
+        else step(type, 420);
+      };
+      const type = () => {
+        if (typed === 0) {
+          text.lang = next[1];
+          onPhase("type", next[1]);
+        }
+        typed += 1;
+        text.textContent = target.slice(0, typed).join("");
+        if (typed < target.length) {
+          step(type, 150);
+        } else {
+          index = (index + 1) % vocaWords.length;
+          onPhase("hold", next[1]);
+          step(cycle, 0);
+        }
+      };
+      step(() => {
+        onPhase("listen", next[1]);
+        erase();
+      }, hold);
     }
+
+    return {
+      update(on) {
+        if (on && !running) {
+          running = true;
+          onPhase("hold", vocaWords[index][1]);
+          cycle();
+        } else if (!on && running) {
+          window.clearTimeout(timer);
+          running = false;
+          index = 0;
+          text.textContent = "voca";
+          text.lang = "en";
+          onPhase("rest", "en");
+        }
+      },
+    };
   }
 
-  function runWordmark() {
-    const [word] = wordmarkWords[wordmarkIndex];
-    const next = wordmarkWords[(wordmarkIndex + 1) % wordmarkWords.length];
-    let shown = graphemes(word);
-    const target = graphemes(next[0]);
-    const step = (fn, delay) => { wordmarkTimer = window.setTimeout(fn, delay); };
-    const erase = () => {
-      shown = shown.slice(0, -1);
-      wordmark.textContent = shown.join("");
-      if (shown.length) step(erase, 70);
-      else step(type, 260);
+  const typers = [];
+  const heroWord = document.querySelector("[data-hero-word]");
+  const heroText = heroWord?.querySelector("[data-voca-type]");
+  const heroLangs = document.querySelector("[data-voca-langs]");
+  if (heroWord && heroText) {
+    // Measure "voca" (once the display font is in) on a hidden copy, so the
+    // pin is right even if typing has already started.
+    const box = heroText.parentElement;
+    const pinWidth = () => {
+      const probe = box.cloneNode(true);
+      probe.querySelector("[data-voca-type]").textContent = "voca";
+      probe.querySelector("[data-voca-type]").lang = "en";
+      probe.style.cssText = "position:absolute;visibility:hidden;width:auto";
+      probe.querySelector(".wordmark-caret")?.remove();
+      box.after(probe);
+      const em = parseFloat(getComputedStyle(box).fontSize) || 1;
+      box.style.width = `${(probe.getBoundingClientRect().width / em).toFixed(3)}em`;
+      probe.remove();
     };
-    let typed = 0;
-    const type = () => {
-      if (typed === 0) wordmark.lang = next[1];
-      typed += 1;
-      wordmark.textContent = target.slice(0, typed).join("");
-      if (typed < target.length) step(type, 150);
-      else {
-        wordmarkIndex = (wordmarkIndex + 1) % wordmarkWords.length;
-        step(runWordmark, 0);
-      }
-    };
-    step(erase, 2200);
+    pinWidth();
+    document.fonts?.ready.then(pinWidth);
+    typers.push({
+      node: heroWord,
+      typer: vocaTyper(heroText, {
+        onPhase(phase, lang) {
+          heroWord.dataset.phase = phase;
+          // While it listens the old word is still being erased: keep its chip.
+          if (phase === "listen") return;
+          for (const chip of heroLangs?.children ?? []) {
+            chip.classList.toggle("is-current", phase !== "rest" && chip.dataset.lang === lang);
+          }
+        },
+      }),
+    });
+  }
+  const footerText = document.querySelector("[data-wordmark-type]");
+  const footerCaret = footerText?.parentElement.querySelector(".caret");
+  if (footerText && footerCaret) {
+    typers.push({ node: footerCaret, typer: vocaTyper(footerText, { hold: 2200 }) });
   }
 
-  function updateWordmark() {
-    if (!wordmark || !wordmarkCaret) return;
-    const on = motionAllowed() && inView.get(wordmarkCaret) === true;
-    if (on && !wordmarkRunning) {
-      wordmarkRunning = true;
-      runWordmark();
-    } else if (!on && wordmarkRunning) {
-      restWordmark();
-    }
+  function updateTypers() {
+    for (const { node, typer } of typers) typer.update(motionAllowed() && inView.get(node) === true);
   }
 
   // Motion is watched from the first moment it is allowed: on load, or later
@@ -310,7 +362,7 @@
       for (const video of loops) video.pause();
       for (const node of animated) node.classList.remove("is-playing");
       window.clearTimeout(tourTimer);
-      restWordmark();
+      updateTypers();
       if (toggle) toggle.hidden = true;
     } else {
       allowMotion();

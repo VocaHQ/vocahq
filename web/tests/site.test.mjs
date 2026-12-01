@@ -246,3 +246,13 @@ test("keeps the visual and hosting boundaries explicit", () => {
   assert.doesNotMatch(sprite, /fill="#/);
   assert.doesNotMatch(html, /<img[^>]+src="assets\/icons\//);
 });
+
+test("the typed wordmark keeps an accessible name and lists the scripts it types", () => {
+  const hero = html.slice(html.indexOf('<h1 id="hero-title"'), html.indexOf("</h1>"));
+  assert.match(hero, /<span class="wordmark-word" aria-hidden="true">/, "the animated word is hidden from screen readers");
+  assert.match(hero, /<span class="sr-only">voca: /, "the heading still reads as voca");
+  const chips = [...html.matchAll(/<li lang="([a-z]+)" data-lang="\1">/g)].map((match) => match[1]);
+  const typed = [...script.matchAll(/\["[^"]+", "([a-z]+)"\]/g)].map((match) => match[1]);
+  assert.deepEqual(chips, typed, "every typed script has a language chip, in the same order");
+  assert.match(script, /motionAllowed\(\) && inView\.get\(node\) === true/, "typing only runs on screen with motion allowed");
+});

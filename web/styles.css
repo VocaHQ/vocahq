@@ -460,6 +460,88 @@ mark {
   transform: translateY(0.04em);
 }
 
+/* The hero word is typed in other scripts (script.js). Its box keeps the
+   width of "voca", so the mic never moves; longer words run past it. */
+.wordmark-word {
+  display: inline-block;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.wordmark-text:is(:lang(ja), :lang(ko), :lang(zh)) {
+  font-size: 0.84em;
+  letter-spacing: 0;
+}
+
+.wordmark-text:is(:lang(hi), :lang(bn), :lang(th)) {
+  letter-spacing: 0;
+}
+
+.wordmark-caret {
+  display: none;
+  width: 0.05em;
+  height: 0.6em;
+  margin-left: 0.09em;
+  vertical-align: baseline;
+  background: var(--brand);
+  border-radius: 0.02em;
+}
+
+.wordmark:is([data-phase="listen"], [data-phase="type"], [data-phase="hold"]) .wordmark-caret {
+  display: inline-block;
+}
+
+.wordmark[data-phase="hold"] .wordmark-caret {
+  animation: caret 1.1s steps(1) infinite;
+}
+
+.mark-ring {
+  transition: opacity 300ms ease, transform 300ms ease;
+}
+
+.wordmark[data-phase="listen"] .mark-ring-left {
+  animation: ring-left 0.55s ease-in-out infinite alternate;
+}
+
+.wordmark[data-phase="listen"] .mark-ring-right {
+  animation: ring-right 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes ring-left {
+  to { opacity: 0.35; transform: translateX(-18px); }
+}
+
+@keyframes ring-right {
+  to { opacity: 0.35; transform: translateX(18px); }
+}
+
+.wordmark-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  max-width: 620px;
+  margin: 18px auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wordmark-langs li {
+  padding: 3px 10px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 13px;
+  line-height: 1.5;
+  transition: color 200ms ease, background-color 200ms ease, border-color 200ms ease;
+}
+
+.wordmark-langs li.is-current {
+  color: var(--paper);
+  background: var(--brand);
+  border-color: var(--brand);
+}
+
 .hero-line {
   margin-top: 14px;
   font-family: var(--font-display);
