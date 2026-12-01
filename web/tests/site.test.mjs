@@ -73,6 +73,9 @@ test("keeps the product promises scoped and current", () => {
   assert.match(text, /Not on-device:/);
   assert.match(text, /no Voca speech cloud/i);
   assert.doesNotMatch(text, /free forever/i);
+  // "Local" is not a stand-in for on-device (VocaHQ/vocahq#36).
+  assert.match(text, /on-device first/i);
+  assert.doesNotMatch(text, /\blocal[- ]first\b/i);
   assert.doesNotMatch(text, /\b\d[\d,.]*k?\s+(?:GitHub\s+)?stars\b/i, "no hard-coded star counts");
   assert.doesNotMatch(text, /voca (?:cloud|api) (?:service|account)/i);
   // Version numbers live in PRODUCT.md, not on the page, so it never goes stale.
