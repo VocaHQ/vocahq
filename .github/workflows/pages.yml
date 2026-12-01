@@ -45,15 +45,15 @@ jobs:
           test -f web/assets/og/og-default.png
           test -f web/assets/icons/linux.svg
           test -f web/assets/brand/paper-dots.svg
-          test -f web/assets/illustrations/contribute-flow.svg
+          test -f web/assets/brand/paper-dots-dark.svg
           test -f web/package.json
           test -f web/tests/site.test.mjs
           # Relative asset refs used by the page must resolve under web/
-          grep -q 'assets/brand/voca-icon-512.png' web/index.html
+          grep -q 'assets/brand/voca-logo.svg' web/index.html
           grep -q 'assets/brand/voca-logo-512.png' web/index.html
           grep -q 'assets/og/og-default.png' web/index.html
           grep -q 'application/ld+json' web/index.html
-          grep -q 'assets/icons/' web/index.html
+          grep -q 'assets/media/' web/index.html
           grep -q 'audio leaves the client' web/index.html
           grep -q 'data-flow-story' web/index.html
           npm --prefix web test

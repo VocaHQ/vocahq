@@ -1,104 +1,148 @@
 ---
-name: VocaHQ ecosystem workbench
-description: Shared VocaPhone-inspired visual language for the VocaHQ directory
+name: VocaHQ family hub
+description: The front door to the Voca family, in the same paper language as vocamac.com and vocaphone.vocahq.com
 colors:
   paper: "#f4f1e8"
-  deep-paper: "#ebe5d8"
-  bright-paper: "#fffdf7"
+  paper-deep: "#ebe5d8"
+  paper-bright: "#fffdf7"
   ink: "#14231c"
   muted: "#58625c"
-  faint: "#7c847d"
-  line: "#d5d0c4"
-  teal: "#0f6b57"
-  dark-teal: "#0b493d"
-  dark-ink: "#0b1a15"
+  line: "#d6d3c6"
+  brand: "#0f6b57"
   mint: "#cfe9dc"
   mint-soft: "#e5f2eb"
+  sun: "#e9b949"
+  dark-paper: "#0e1713"
+  dark-ink: "#eaefe7"
+  dark-brand: "#74d3b1"
 typography:
-  display: '"Avenir Next", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif'
+  display: '"Avenir Next", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif'
   body: 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
-  mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace'
+  mono: 'ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace'
 ---
 
 # VocaHQ design system
 
 ## Direction
 
-The VocaHQ homepage is a shared VocaPhone-style workbench at ecosystem scale:
-warm paper, deep green ink, editorial headings, flat surfaces, desktop-window
-chrome, small physical details, and direct copy. It should feel assembled by a
-careful person, not generated from a row of equal SaaS cards.
+vocahq.com is the parent of the two product sites, vocamac.com and
+vocaphone.vocahq.com, and speaks their language: a big lowercase wordmark with
+the mic mark, a short line ("talk. it types."), warm dotted paper, one green
+accent, flat surfaces, pill section tags, chat bubbles, and real app renders in
+labelled frames. It is a hub, not a copy: where a product site sells one app,
+this page answers "what is Voca, and which one is mine?" in five seconds.
 
-The homepage represents the family rather than making VocaPhone the center.
-The first viewport names the family, explains on-device processing and the
-optional gateway, and routes visitors to their platform.
+The five-second read: you talk, the words land where your cursor is, on your
+own device, on whatever you own.
+
+## Page order
+
+1. **Hero.** Wordmark, one line, two actions (pick your device, how privacy
+   works), and a demo stage: one "you say" bubble, a real capture per device
+   (Mac, Android, iPhone, Linux, Windows) and chips for what changed
+   (um → gone, ten → 10, three thirty → 3:30).
+2. **Pick your device** (`#devices`). One card per product with a real visual,
+   its status and license from `PRODUCT.md`, short facts, and the right links
+   (product site, stores, source). VocaGateway is a wider, dashed card: it is
+   optional infrastructure on a machine you run, not an app on your device.
+3. **How it works.** Three numbered steps in normal flow.
+4. **Heard vs typed.** Real transcripts from the sibling sites; each card names
+   the app it came from, because features differ per app.
+5. **Privacy.** Code-native route diagrams: on your device (default) and a
+   gateway you run (optional, not on-device), plus a real capture of the switch.
+6. **Open source.** Principles, the repositories with their licenses, GitHub
+   org, Discord, and email.
+7. **Supported by.** The grant credits, wording and links unchanged.
+8. **FAQ, family strip, wordmark footer.**
 
 ## Tokens
 
-- Paper ground: `#f4f1e8`; alternate paper: `#ebe5d8`; bright surfaces:
-  `#fffdf7`.
-- Ink: `#14231c`; muted copy: `#58625c`; brand teal: `#0f6b57`; dark teal:
-  `#0b493d`.
-- Dark sections use `#0b1a15` with mint surfaces `#cfe9dc` and `#e5f2eb`.
-- Yellow, blue, red, and lilac are small physical details only: status dots,
-  window controls, stamps, and evidence that comes from a real product.
-- Headings use a system display stack. Body text uses a readable system stack.
-  There is no remote font dependency.
+Light is the default; dark follows `prefers-color-scheme`. Both are defined as
+custom properties on `:root`.
+
+- Paper `#f4f1e8`, deep paper `#ebe5d8` for alternate bands and the stage,
+  bright paper `#fffdf7` for cards.
+- Ink `#14231c`, muted `#58625c`, line `#d6d3c6`.
+- Brand green `#0f6b57` (dark: `#74d3b1` for text, `#12806a` for fills), mint
+  `#cfe9dc` / `#e5f2eb` for tags and "real capture" labels.
+- Sun `#e9b949` for highlights (`mark`, beta status) and the focus ring.
+- Dark theme: paper `#0e1713`, ink `#eaefe7`, cards `#18251f`.
+- Type: system display stack for headings and the wordmark, system body stack,
+  mono for tags, labels and captions. No remote fonts.
 
 ## Composition rules
 
-- Use flat fills and the local paper-dot SVG. CSS gradients are prohibited.
-- Use normal document flow for story numbers, labels, headings, screenshots,
-  and decorative elements. No absolute-positioned label may cover a heading.
-- Prefer editorial rows, windows, folders, notes, and split paths to generic
-  equal-sized feature cards.
-- Product evidence is real and attributed. Code-native diagrams may explain a
-  flow, but they must not be presented as real app screenshots.
-- Keep the page inside a wide shell (`min(1180px, calc(100% - 2rem))`) and test
-  at 390px, 768px, 1440px, and a wide desktop viewport.
-- Motion is brief and optional. All moving elements stop under
-  `prefers-reduced-motion: reduce` and when the page is hidden.
+- Flat fills and the local paper-dot SVGs (`paper-dots.svg`,
+  `paper-dots-dark.svg`). CSS gradients are prohibited; a test enforces it.
+- Shell: `min(1180px, calc(100% - 32px))`. Check 360, 390, 768, 1024, 1440 and
+  1920 px, light and dark, with reduced motion on and off.
+- Cards in one row line up: device cards and heard-vs-typed cards use CSS
+  subgrid so titles, visuals, facts and buttons share rows. Every device visual
+  sits in a box of the same shape.
+- The hero demo panels sit in a box of one fixed height, so switching device
+  (or the automatic tour) never moves the page.
+- Capture bars wrap instead of truncating; no label may spill out of its box.
+- Marks and icons are an inline SVG sprite drawn with `currentColor`, so none
+  vanishes on the dark theme. Dark artwork that cannot change colour (the grant
+  logos) sits on a fixed light plate.
+
+## Evidence
+
+Product visuals are real and labelled with what they are:
+
+| Label | Meaning |
+| --- | --- |
+| `real capture` | Screen capture of the shipping app (VocaPhone, simulator/emulator) |
+| `real render` | Offscreen render of the shipping app's own view (VocaMac) |
+| `real screenshot` | A screenshot published by the project (VocaLinux, VocaGateway) |
+| `real app UI, composited` | Real app UI and output on a drawn desktop (VocaMac hero clip) |
+| `real overlay, rendered` | VocaWin's own overlay markup and stylesheet from its source, rendered in a browser |
+
+Sample text is staged; transcripts are real speech-to-text model output from a
+synthesized voice. VocaWin has no published screenshots; never draw one. The
+"About these clips" disclosure under the hero says all of this in words.
+
+Media lives in `assets/media/`: WebP stills, H.264 MP4 clips with a WebP
+poster of the final frame, light and dark variants where the app has both, and
+a narrow Mac clip for phones. Videos are `muted playsinline preload="none"`.
 
 ## Components
 
 ### Menu bar
 
-Sticky paper header, shared Voca mark, compact status readout, text navigation,
-and one GitHub action. The mobile drawer is a real disclosure controlled by the
-menu button, closes on link selection or Escape, and returns focus to the
-button.
+Fixed paper bar: wordmark link, text navigation, Pause motion, and one action.
+Below 1100 px the navigation becomes a disclosure controlled by the menu button;
+it closes on link selection, outside click, or Escape, and Escape returns focus
+to the button.
 
-### Window chrome
+### Demo stage
 
-Small red/yellow/green controls and mono labels create the desktop-workbench
-motif. They are decorative unless the window contains a real link or control.
-
-### Buttons and tags
-
-Primary actions use brand teal with paper text. Secondary actions use a paper
-surface and ink border. Status labels are sentence case, short, and tied to the
-verified product matrix.
-
-### Story rows
-
-Each of the three numbered rows has an in-flow index, copy column, and visual
-column. At mobile widths the index, heading, paragraph, and visual stack in that
-order. The static test asserts that each row keeps its `data-flow-story`
-attribute and that CSS does not pull the index out of flow.
+The device rail is hidden in the markup and shown by script, so there is never
+a button that does nothing. Without script the Mac panel shows with its poster.
+With motion allowed, a short tour moves through the devices and stops for good
+once the visitor picks one; Pause motion stops it and every loop.
 
 ### FAQ
 
-Native `<details>` and `<summary>` keep answers available without JavaScript.
-The small plus mark is `aria-hidden`; JavaScript closes other answers only as a
-convenience.
+Native `<details>` and `<summary>`; the first answer is open. Script only
+closes other answers as a convenience.
+
+## Motion
+
+Motion is decorative and optional: the waveform, the caret, clip loops, scroll
+reveals and the device tour. All of it stops under
+`prefers-reduced-motion: reduce`, when the tab is hidden, off screen, or when
+the visitor presses Pause motion. Without motion every element shows its final
+frame.
 
 ## Content rules
 
-- Say “speech-to-text model,” not unexplained engine jargon.
-- Say “free and open source,” not “free forever.”
-- Scope “stays on your device” to on-device mode.
-- Say explicitly that configured gateway mode sends audio to the selected
-  self-hosted gateway and recommend a trusted LAN, encrypted private network,
-  or HTTPS.
-- Use each product's actual status and license; never imply VocaWin is a
-  signed shipping build.
+- Claims come from `PRODUCT.md`. Versions stay there, not on the page.
+- Say "speech-to-text model", not unexplained engine names (engine names may
+  appear in a card's short facts).
+- Say "free and open source", not "free forever". No star counts.
+- Scope "stays on your device" to on-device mode. Gateway mode is not
+  on-device: audio leaves the client for the self-hosted machine the user
+  chose; recommend a trusted LAN, an encrypted private network, or HTTPS.
+  There is no Voca cloud and no required account.
+- VocaWin is an unsigned beta, never a signed shipping build.

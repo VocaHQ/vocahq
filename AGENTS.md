@@ -70,9 +70,10 @@ npm test
 python3 -m http.server 8080
 ```
 
-`npm test` runs `node --test tests/site.test.mjs`. The suite checks the
-verified product matrix, metadata, local assets, accessible components,
-optional-gateway wording, in-page links, and responsive-story invariants.
+`npm test` runs `node --test tests/site.test.mjs`. The suite checks every
+device card against the verified product matrix in `PRODUCT.md`, metadata,
+local assets and page weight, labelled evidence, accessible components,
+optional-gateway wording, in-page links, and the in-flow how-it-works steps.
 
 Optional validators (also used in CI):
 
@@ -81,8 +82,8 @@ npx --yes html-validate@9 index.html
 npx --yes stylelint@16 --config stylelint.config.mjs styles.css
 ```
 
-Preview at `http://127.0.0.1:8080/`. Spot-check 390px, 768px, 1440px, and a
-wide desktop viewport.
+Preview at `http://127.0.0.1:8080/`. Check 360, 390, 768, 1024, 1440 and
+1920 px, light and dark, with reduced motion on and off.
 
 ## GitHub Pages
 
