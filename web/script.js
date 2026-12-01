@@ -1,96 +1,253 @@
+// vocahq.com behaviour. Everything here is an enhancement: without JavaScript
+// (or with reduced motion) the page shows its final frame, the hero shows the
+// Mac demo with its poster, FAQ answers open natively, and nothing loops.
 (() => {
   "use strict";
 
-  const header = document.querySelector("[data-header]");
-  const toggle = document.querySelector("[data-nav-toggle]");
-  const mobileNav = document.querySelector("[data-mobile-nav]");
-  const year = document.querySelector("[data-year]");
-  const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const root = document.documentElement;
+  root.classList.add("js");
 
-  document.documentElement.classList.add("js-ready");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const darkScheme = window.matchMedia("(prefers-color-scheme: dark)");
+  const narrowScreen = window.matchMedia("(max-width: 680px)");
+  let motionPaused = false;
 
-  if (year) {
-    year.textContent = String(new Date().getFullYear());
+  const motionAllowed = () =>
+    !reduceMotion.matches && !motionPaused && document.visibilityState === "visible";
+
+  // ---- current year -------------------------------------------------------
+  for (const node of document.querySelectorAll("[data-current-year]")) {
+    node.textContent = String(new Date().getFullYear());
   }
 
-  const onScroll = () => {
-    header?.classList.toggle("is-scrolled", window.scrollY > 8);
-  };
-  onScroll();
-  window.addEventListener("scroll", onScroll, { passive: true });
+  // ---- mobile navigation --------------------------------------------------
+  // A disclosure: the button controls the nav, Escape closes it and returns
+  // focus to the button, a link or an outside click closes it.
+  const menuToggle = document.querySelector("[data-menu-toggle]");
+  const navigation = document.querySelector("[data-navigation]");
+  const menuLabel = document.querySelector("[data-menu-label]");
 
-  if (toggle && mobileNav) {
-    let lastOpen = false;
+  function setNavigation(open, { returnFocus = false } = {}) {
+    if (!menuToggle || !navigation) return;
+    navigation.classList.toggle("is-open", open);
+    menuToggle.setAttribute("aria-expanded", String(open));
+    if (menuLabel) menuLabel.textContent = open ? "Close navigation" : "Open navigation";
+    if (returnFocus) menuToggle.focus();
+  }
 
-    const setOpen = (open, returnFocus = false) => {
-      lastOpen = open;
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.querySelector(".sr-only").textContent = open ? "Close navigation" : "Open navigation";
-      mobileNav.hidden = !open;
-      if (returnFocus) toggle.focus();
-    };
-
-    toggle.addEventListener("click", () => {
-      setOpen(toggle.getAttribute("aria-expanded") !== "true");
+  if (menuToggle && navigation) {
+    menuToggle.addEventListener("click", () => {
+      const open = menuToggle.getAttribute("aria-expanded") !== "true";
+      setNavigation(open);
+      if (open) navigation.querySelector("a")?.focus();
     });
-
-    mobileNav.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => setOpen(false));
-    });
-
+    for (const link of navigation.querySelectorAll("a")) {
+      link.addEventListener("click", () => setNavigation(false));
+    }
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && lastOpen) {
-        setOpen(false, true);
+      if (event.key === "Escape" && navigation.classList.contains("is-open")) {
+        setNavigation(false, { returnFocus: true });
       }
     });
-
-    const desktopQuery = window.matchMedia("(min-width: 1040px)");
-    const closeOnDesktop = (event) => {
+    document.addEventListener("click", (event) => {
+      if (
+        navigation.classList.contains("is-open") &&
+        !navigation.contains(event.target) &&
+        !menuToggle.contains(event.target)
+      ) {
+        setNavigation(false);
+      }
+    });
+    // Widening past the breakpoint closes the drawer; focus inside it goes
+    // back to the button so it is never stranded on a hidden link.
+    const desktop = window.matchMedia("(min-width: 1101px)");
+    desktop.addEventListener?.("change", (event) => {
       if (!event.matches) return;
-      const focusInside = mobileNav.contains(document.activeElement);
-      const wasOpen = lastOpen;
-      setOpen(false);
-      if (wasOpen && focusInside) toggle.focus();
-    };
+      const focusInside = navigation.contains(document.activeElement);
+      setNavigation(false, { returnFocus: focusInside && navigation.classList.contains("is-open") });
+    });
+  }
 
-    if (typeof desktopQuery.addEventListener === "function") {
-      desktopQuery.addEventListener("change", closeOnDesktop);
-    } else if (typeof desktopQuery.addListener === "function") {
-      desktopQuery.addListener(closeOnDesktop);
+  // ---- FAQ: one answer at a time (native <details> works without this) ----
+  const faqItems = [...document.querySelectorAll(".faq-list details")];
+  for (const item of faqItems) {
+    item.addEventListener("toggle", () => {
+      if (!item.open) return;
+      for (const other of faqItems) if (other !== item) other.open = false;
+    });
+  }
+
+  // ---- scroll reveal (decorative) -----------------------------------------
+  const revealNodes = [...document.querySelectorAll(".reveal")];
+  if (!reduceMotion.matches && "IntersectionObserver" in window) {
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add("is-visible");
+          revealObserver.unobserve(entry.target);
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+    );
+    for (const node of revealNodes) revealObserver.observe(node);
+  }
+  // Never leave content hidden: if the observer is missing or slow, show it.
+  window.setTimeout(() => {
+    for (const node of revealNodes) node.classList.add("is-visible");
+  }, reduceMotion.matches || !("IntersectionObserver" in window) ? 0 : 1500);
+
+  // ---- posters that match the theme and the screen ------------------------
+  // The <source media> picks the right clip; the poster (the final frame)
+  // follows the same rules so the still matches what would play.
+  const themedVideos = [...document.querySelectorAll("video[data-poster-dark]")];
+  function updatePosters() {
+    for (const video of themedVideos) {
+      const { posterDark, posterNarrow, posterNarrowDark } = video.dataset;
+      if (!video.dataset.posterLight) video.dataset.posterLight = video.getAttribute("poster");
+      const dark = darkScheme.matches;
+      const narrow = narrowScreen.matches;
+      const next = narrow
+        ? (dark ? posterNarrowDark : posterNarrow)
+        : (dark ? posterDark : video.dataset.posterLight);
+      if (next && video.getAttribute("poster") !== next) {
+        video.setAttribute("poster", next);
+        if (video.readyState > 0) video.load();
+      }
+    }
+  }
+  updatePosters();
+  darkScheme.addEventListener?.("change", updatePosters);
+  narrowScreen.addEventListener?.("change", updatePosters);
+
+  // ---- motion: loops and videos run only on screen ------------------------
+  const animated = [...document.querySelectorAll("[data-animate]")];
+  const loops = [...document.querySelectorAll("video[data-loop]")];
+  const inView = new Map();
+  const toggle = document.querySelector("[data-motion-toggle]");
+  const toggleLabel = document.querySelector("[data-motion-label]");
+  const visible = (node) => !node.closest("[hidden]");
+
+  function updateMotion() {
+    const allowed = motionAllowed();
+    root.classList.toggle("motion-paused", motionPaused);
+    for (const node of animated) {
+      node.classList.toggle("is-playing", allowed && inView.get(node) === true);
+    }
+    for (const video of loops) {
+      if (!allowed || !inView.get(video) || !visible(video)) {
+        video.pause();
+      } else {
+        const playing = video.play();
+        if (playing) playing.catch(() => {});
+      }
+    }
+    updateTour();
+  }
+
+  // Motion is watched from the first moment it is allowed: on load, or later
+  // when the visitor turns reduced motion off, so the loops and the Pause
+  // motion button come back without a reload.
+  let motionObserver = null;
+  function allowMotion() {
+    if (!("IntersectionObserver" in window)) return;
+    if (!motionObserver) {
+      motionObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) inView.set(entry.target, entry.isIntersecting);
+          updateMotion();
+        },
+        { threshold: 0.25 },
+      );
+      for (const node of [...animated, ...loops]) motionObserver.observe(node);
+      if (stage) motionObserver.observe(stage);
+    }
+    if (toggle) toggle.hidden = false;
+    updateMotion();
+  }
+
+  // ---- hero: the same sentence on each device -----------------------------
+  // The rail is hidden in the markup and shown here, so there is never a
+  // button that does nothing. A short tour moves through the devices while
+  // motion is allowed and stops for good once the visitor picks one.
+  const stage = document.querySelector("[data-stage]");
+  const rail = document.querySelector("[data-device-rail]");
+  const buttons = [...document.querySelectorAll("[data-device-button]")];
+  const panels = buttons.map((button) => document.getElementById(button.getAttribute("aria-controls")));
+  const sayWords = document.querySelector("[data-say-words]");
+  const sayWho = document.querySelector("[data-say-who]");
+  const whereLabel = document.querySelector("[data-where-label]");
+  let current = 0;
+  let tourTimer = 0;
+  let tourStopped = false;
+
+  function showDevice(index) {
+    current = (index + buttons.length) % buttons.length;
+    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === current)));
+    panels.forEach((panel, i) => {
+      if (!panel) return;
+      panel.hidden = i !== current;
+      if (i !== current) panel.querySelector("video")?.pause();
+    });
+    const panel = panels[current];
+    if (panel && sayWords && panel.dataset.say) sayWords.textContent = panel.dataset.say;
+    if (panel && sayWho) sayWho.textContent = panel.dataset.who || "you say";
+    if (panel && stage) stage.dataset.device = panel.dataset.device || "";
+    if (panel && whereLabel && panel.dataset.where) whereLabel.textContent = panel.dataset.where;
+    if (stage) stage.toggleAttribute("data-other-sentence", Boolean(panel?.hasAttribute("data-other-sentence")));
+    const video = panel?.querySelector("video");
+    if (video) {
+      video.currentTime = 0;
+      inView.set(video, inView.get(stage) === true);
+    }
+    updateMotion();
+  }
+
+  function updateTour() {
+    window.clearTimeout(tourTimer);
+    if (tourStopped || !rail || rail.hidden || !motionAllowed() || inView.get(stage) !== true) return;
+    const video = panels[current]?.querySelector("video");
+    // A clip plays through once before the tour moves on; a still holds.
+    const wait = video && Number.isFinite(video.duration) && video.duration > 0
+      ? Math.max(4000, (video.duration - video.currentTime) * 1000 + 600)
+      : 6500;
+    tourTimer = window.setTimeout(() => showDevice(current + 1), wait);
+  }
+
+  if (stage && rail && buttons.length && panels.every(Boolean)) {
+    rail.hidden = false;
+    buttons.forEach((button, index) => {
+      button.addEventListener("click", () => {
+        tourStopped = true;
+        window.clearTimeout(tourTimer);
+        showDevice(index);
+      });
+    });
+    for (const panel of panels) {
+      panel.querySelector("video")?.addEventListener("loadedmetadata", updateTour);
     }
   }
 
-  const faqItems = [...document.querySelectorAll(".faq-list details")];
-  faqItems.forEach((item) => {
-    item.addEventListener("toggle", () => {
-      if (!item.open) return;
-      faqItems.forEach((other) => {
-        if (other !== item) other.open = false;
-      });
+  if (!reduceMotion.matches) allowMotion();
+
+  if (toggle) {
+    toggle.addEventListener("click", () => {
+      motionPaused = !motionPaused;
+      toggle.setAttribute("aria-pressed", String(motionPaused));
+      if (toggleLabel) toggleLabel.textContent = motionPaused ? "Play motion" : "Pause motion";
+      updateMotion();
     });
+  }
+
+  document.addEventListener("visibilitychange", updateMotion);
+  reduceMotion.addEventListener?.("change", () => {
+    if (reduceMotion.matches) {
+      for (const video of loops) video.pause();
+      for (const node of animated) node.classList.remove("is-playing");
+      window.clearTimeout(tourTimer);
+      if (toggle) toggle.hidden = true;
+    } else {
+      allowMotion();
+    }
   });
-
-  const revealItems = [...document.querySelectorAll(".reveal")];
-  const reveal = (item) => item.classList.add("is-visible");
-
-  if (motionQuery.matches || !("IntersectionObserver" in window)) {
-    revealItems.forEach(reveal);
-  } else {
-    const observer = new IntersectionObserver((entries, currentObserver) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        reveal(entry.target);
-        currentObserver.unobserve(entry.target);
-      });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
-    revealItems.forEach((item) => observer.observe(item));
-    window.setTimeout(() => revealItems.forEach(reveal), 800);
-  }
-
-  const animatedTrack = document.querySelector(".ribbon-track");
-  if (animatedTrack && !motionQuery.matches) {
-    document.addEventListener("visibilitychange", () => {
-      animatedTrack.style.animationPlayState = document.hidden ? "paused" : "running";
-    });
-  }
 })();

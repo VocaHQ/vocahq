@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { access, readFile } from "node:fs/promises";
+import { access, readFile, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 
@@ -7,125 +7,174 @@ const root = resolve(import.meta.dirname, "..");
 const html = await readFile(join(root, "index.html"), "utf8");
 const css = await readFile(join(root, "styles.css"), "utf8");
 const script = await readFile(join(root, "script.js"), "utf8");
-const contributionArt = await readFile(join(root, "assets/illustrations/contribute-flow.svg"), "utf8");
+const product = await readFile(join(root, "..", "PRODUCT.md"), "utf8");
 const ogSource = await readFile(join(root, "assets/og/src/og-default.html"), "utf8");
 const ogImage = await readFile(join(root, "assets/og/og-default.png"));
 
-const localAssetPaths = [...html.matchAll(/(?:src|href)="(assets\/[^"#?]+)"/g)].map((match) => match[1]);
-const rootAssetPaths = [...html.matchAll(/(?:src|href)="((?:assets\/|favicon\.ico)[^"#?]*)"/g)].map((match) => match[1]);
-const cssAssetPaths = [...css.matchAll(/url\("(assets\/[^"?]+)"\)/g)].map((match) => match[1]);
-const internalHashes = [...html.matchAll(/(?:href|aria-describedby)="#([a-z0-9-]+)"/gi)].map((match) => match[1]);
+const text = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 const ids = [...html.matchAll(/\sid="([a-z0-9-]+)"/gi)].map((match) => match[1]);
+const internalHashes = [...html.matchAll(/(?:href|aria-describedby|aria-controls|aria-labelledby)="#?([a-z0-9-]+)"/gi)]
+  .filter((match) => !/^(?:https?|mailto)/.test(match[1]))
+  .map((match) => match[1]);
+const localRefs = [
+  ...html.matchAll(/\s(?:src|href|poster|srcset|data-poster-[a-z-]+)="((?:assets\/|favicon\.ico)[^"#?\s]*)/g),
+].map((match) => match[1]);
+const cssRefs = [...css.matchAll(/url\("(assets\/[^"?]+)"\)/g)].map((match) => match[1]);
 
-test("keeps the page's product promises scoped and current", () => {
-  assert.match(html, /free and open-source speech-to-text/i);
-  assert.match(html, /on-device/i);
-  assert.match(html, /gateway.*optional|optional.*gateway/i);
-  assert.match(html, /audio leaves the client|audio.*gateway/i);
-  assert.match(html, /trusted LAN|encrypted private network|HTTPS/i);
-  assert.doesNotMatch(html, /free forever/i);
-  assert.doesNotMatch(html, /audio stays on your device(?![\s\S]{0,120}(?:on-device|gateway))/i);
-  assert.match(html, /<h3>VocaWin<\/h3><p>Unsigned Windows beta/);
-  assert.match(html, /unsigned Windows speech-to-text beta/i);
-  assert.match(html, /latest tagged v0\.1\.1-beta/);
-  assert.doesNotMatch(html, /unsigned Windows alpha/i);
-  assert.doesNotMatch(html, /unsigned developer alpha/i);
-  assert.doesNotMatch(html, /v0\.1\.0-alpha\.3/);
-  assert.match(html, /href="https:\/\/github\.com\/VocaHQ\/vocawin\/releases\/tag\/v0\.1\.1-beta"/);
-  assert.doesNotMatch(html, /VocaWin[\s\S]{0,400}coming soon/i);
-  assert.doesNotMatch(html, /no public installer/i);
-  assert.match(html, /href="https:\/\/vocawin\.com\/"[^>]*>Visit VocaWin/);
-  assert.match(html, /href="https:\/\/github\.com\/VocaHQ\/vocawin"/);
-  assert.match(html, /VocaPhone[\s\S]{0,900}iOS 17\+ TestFlight/);
-  assert.match(html, /testflight\.apple\.com\/join\/wd85wQ3W/);
-  assert.match(html, /href="https:\/\/vocaphone\.vocahq\.com\/"[^>]*>Visit VocaPhone/);
-  assert.match(html, /href="https:\/\/vocaphone\.vocahq\.com\/iphone\/"[^>]*>iPhone guide/);
-  assert.match(html, /href="https:\/\/vocagateway\.vocahq\.com\/"[^>]*>Visit VocaGateway/);
-  assert.match(html, /href="https:\/\/github\.com\/VocaHQ\/vocagateway"[^>]*>source/);
-  assert.match(html, /class="status status-phone"[^>]*>[\s\S]{0,80}Android beta \/ iOS TestFlight/);
-  assert.match(html, /class="status-row-label status-row-phone"[^>]*>[\s\S]{0,80}Android beta \/ iOS TestFlight/);
-  assert.doesNotMatch(html, /status status-phone[\s\S]{0,80}beta \/ testflight/i);
-  assert.doesNotMatch(html, /status-row-phone[\s\S]{0,80}beta \/ testflight/i);
-  assert.doesNotMatch(css, /#8569a5|#8a6d18|#8b6d20|#49876c/i);
-  assert.match(css, /\.status-beta\s*\{[^}]*color:\s*var\(--teal\)/);
-  assert.match(css, /\.status-phone\s*\{[^}]*color:\s*var\(--teal\)/);
-  assert.match(css, /\.status-row-phone\s*\{[^}]*color:\s*var\(--teal\)/);
-  assert.match(css, /\.status-row-mint\s*\{[^}]*color:\s*var\(--teal\)/);
-  assert.match(css, /\.product-card-gateway \.status-beta\s*\{[^}]*color:\s*var\(--yellow\)/);
-  assert.doesNotMatch(css, /\.product-card-gateway \.status\s*\{[^}]*color:\s*var\(--mint\)/);
-  assert.match(html, /id="gateway-card"[\s\S]{0,500}status status-beta/);
-  assert.doesNotMatch(html, /id="gateway-card"[\s\S]{0,500}status-early/);
-  assert.match(html, /href="https:\/\/github\.com\/VocaHQ\/vocagateway\/releases\/tag\/v0\.1\.0"/);
-  assert.match(html, /tagged try v0\.1\.0/);
-  assert.doesNotMatch(html, /Early self-hosted gateway/);
-  assert.match(html, /VocaGateway is beta self-hosted infrastructure/);
-  assert.match(html, /"description": "Beta self-hosted gateway for shared compute\."/);
-  assert.doesNotMatch(html, /shared local compute/);
-  assert.doesNotMatch(html, /ecosystem work/);
-  assert.doesNotMatch(html, /status-row-blue/);
-  assert.match(html, /status-row-mint[\s\S]{0,80}beta[\s\S]{0,40}VocaGateway/);
-  assert.doesNotMatch(html, /both are local infrastructure/);
-  assert.doesNotMatch(html, /two local paths/);
-  assert.doesNotMatch(html, /one local service/);
-  assert.doesNotMatch(html, /local mode/);
-  assert.match(html, /On-device speech-to-text is the primary path/);
-  assert.doesNotMatch(html, /offline where supported/);
-  assert.match(html, /on-device after the model is present/);
-  assert.doesNotMatch(html, /license in repository/);
-  assert.match(html, /unsigned NSIS · not a signed shipping build · AGPL-3\.0-or-later/);
+/** The device card for one product, by its id (vocamac, vocaphone, ...). */
+function card(id) {
+  const start = html.indexOf(`id="${id}"`);
+  assert.ok(start > 0, `missing device card #${id}`);
+  const end = html.indexOf("</article>", start);
+  return html.slice(start, end);
+}
+
+/** Rows of the product table in PRODUCT.md: name, status, license. */
+function productRows() {
+  const rows = [];
+  for (const line of product.split("\n")) {
+    const match = line.match(/^\| \[(Voca\w+)\]\([^)]+\) \| ([^|]+) \|[^|]*\|[^|]*\| ([^|]+) \|$/);
+    if (match) rows.push({ name: match[1], status: match[2].trim(), license: match[3].trim() });
+  }
+  return rows;
+}
+
+test("every product card follows PRODUCT.md for status and license", () => {
+  const rows = productRows();
+  assert.deepEqual(rows.map((row) => row.name).sort(), ["VocaGateway", "VocaLinux", "VocaMac", "VocaPhone", "VocaWin"]);
+  for (const row of rows) {
+    const body = card(row.name.toLowerCase());
+    assert.match(body, new RegExp(`<h3>${row.name}</h3>`));
+    const license = row.license.replace(/ in the repository$/, "");
+    assert.ok(body.includes(license), `${row.name} card must name ${license}`);
+    const status = body.match(/class="status [^"]+"><i aria-hidden="true"><\/i>([^<]+)</)?.[1] ?? "";
+    if (/^Available now$/i.test(row.status)) assert.equal(status, "available now", row.name);
+    else if (/^Beta$/i.test(row.status)) assert.match(status, /^beta\b/, row.name);
+    else {
+      // VocaPhone: one status per platform.
+      for (const word of ["Play", "F-Droid", "TestFlight"]) {
+        assert.ok(status.includes(word) && row.status.includes(word.replace("Play", "Google Play")), `${row.name} status needs ${word}`);
+      }
+    }
+  }
+  assert.match(product, /^Verified \d{4}-\d{2}-\d{2} against/m);
+});
+
+test("keeps the product promises scoped and current", () => {
+  assert.match(text, /free and open-source speech-to-text/i);
+  assert.match(text, /on-device/i);
+  assert.match(text, /gateway optional|optional self-hosted VocaGateway|The gateway is optional/i);
+  assert.match(text, /audio leaves the client/i);
+  assert.match(text, /trusted LAN, an encrypted private network, or HTTPS/);
+  assert.match(text, /Not on-device:/);
+  assert.match(text, /no Voca speech cloud/i);
+  assert.doesNotMatch(text, /free forever/i);
+  assert.doesNotMatch(text, /\b\d[\d,.]*k?\s+(?:GitHub\s+)?stars\b/i, "no hard-coded star counts");
+  assert.doesNotMatch(text, /voca (?:cloud|api) (?:service|account)/i);
+  // Version numbers live in PRODUCT.md, not on the page, so it never goes stale.
+  assert.doesNotMatch(html, /\bv\d+\.\d+\.\d+/);
+  assert.doesNotMatch(html, /\/releases\/tag\//);
+});
+
+test("labels VocaWin as an unsigned beta, never a shipping build", () => {
+  const body = card("vocawin");
+  assert.match(body, /Unsigned Windows beta/);
+  assert.match(body, /not a signed shipping build/);
+  assert.match(body, /publisher is unknown/);
+  assert.match(html, /"name": "VocaWin", "url": "https:\/\/vocawin\.com\/", "description": "Unsigned Windows speech-to-text beta\."/);
+  assert.doesNotMatch(html, /VocaWin[^<]{0,80}(?:Microsoft Store|signed build|code-signed)/i);
+  // There are no VocaWin screenshots: its visual is the real overlay, labelled.
+  assert.match(body, /real overlay, rendered/);
+  assert.match(body, /no screenshots yet/);
+});
+
+test("routes every product to its site, source, and install paths", () => {
+  const sites = {
+    vocamac: "https://vocamac.com/",
+    vocaphone: "https://vocaphone.vocahq.com/",
+    vocalinux: "https://vocalinux.com/",
+    vocawin: "https://vocawin.com/",
+    vocagateway: "https://vocagateway.vocahq.com/",
+  };
+  for (const [id, site] of Object.entries(sites)) {
+    const body = card(id);
+    assert.ok(body.includes(`href="${site}"`), `${id} links its site`);
+    assert.ok(body.includes(`href="https://github.com/VocaHQ/${id}"`), `${id} links its source`);
+    assert.ok(html.includes(`<a href="${site}" rel="noopener noreferrer">`), `${id} is in the footer or family strip`);
+  }
+  const phone = card("vocaphone");
+  assert.match(phone, /href="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.vocahq\.vocaphone"/);
+  assert.match(phone, /href="https:\/\/f-droid\.org\/packages\/com\.vocahq\.vocaphone\/"/);
+  assert.match(phone, /href="https:\/\/testflight\.apple\.com\/join\/wd85wQ3W"/);
+  assert.match(phone, /href="https:\/\/vocaphone\.vocahq\.com\/iphone\/"/);
+  assert.match(phone, /Android 13\+/);
+  assert.match(phone, /iOS 17\+/);
+  assert.match(card("vocawin"), /href="https:\/\/github\.com\/VocaHQ\/vocawin\/releases"/);
+  assert.match(card("vocagateway"), /audio leaves the client/);
+});
+
+test("shows only real, labelled product evidence", () => {
+  const labels = [...html.matchAll(/<b>(real [^<]+)<\/b>/g)].map((match) => match[1]);
+  assert.ok(labels.length >= 10, "captures carry a real-capture label");
+  for (const label of labels) {
+    assert.match(label, /^real (?:capture|render|screenshot|app UI, composited|overlay, rendered)$/);
+  }
+  assert.match(html, /<summary>About these clips/);
+  assert.match(html, /composited onto a drawn desktop and editor/);
+  for (const image of html.matchAll(/<img\b[^>]*>/g)) {
+    assert.match(image[0], /\salt="/, `image without alt: ${image[0]}`);
+  }
+  for (const video of html.matchAll(/<video\b[^>]*>/g)) {
+    for (const attribute of ["muted", "playsinline", 'preload="none"', "poster=", "data-loop"]) {
+      assert.ok(video[0].includes(attribute), `video needs ${attribute}`);
+    }
+  }
+});
+
+test("references only existing local assets and stays light", async () => {
+  for (const asset of new Set([...localRefs, ...cssRefs])) {
+    await access(join(root, asset));
+  }
+  assert.ok(cssRefs.includes("assets/brand/paper-dots.svg"));
+  assert.ok(cssRefs.includes("assets/brand/paper-dots-dark.svg"));
+  assert.ok(localRefs.includes("favicon.ico"));
+  for (const asset of new Set(localRefs.filter((path) => path.startsWith("assets/media/")))) {
+    const { size } = await stat(join(root, asset));
+    assert.ok(size < 260_000, `${asset} is ${size} bytes`);
+  }
+  // Eager images (no loading="lazy") are the only pictures in the first load.
+  const eager = [...html.matchAll(/<img\b(?![^>]*loading="lazy")[^>]*src="(assets\/[^"]+)"/g)].map((match) => match[1]);
+  let bytes = html.length + css.length + script.length;
+  for (const asset of eager) bytes += (await stat(join(root, asset))).size;
+  bytes += (await stat(join(root, "assets/media/mac-dictation-live-poster.webp"))).size;
+  assert.ok(bytes < 400_000, `initial load is ${bytes} bytes`);
 });
 
 test("keeps core metadata and schema aligned with the page", () => {
-  assert.match(html, /<title>VocaHQ: private speech-to-text across the machines you own<\/title>/);
-  assert.match(html, /property="og:title" content="VocaHQ: private speech-to-text across the machines you own"/);
-  assert.match(html, /name="twitter:title" content="VocaHQ: private speech-to-text across the machines you own"/);
-  assert.match(html, /property="og:image:alt" content="VocaHQ: private speech-to-text across the machines you own"/);
-  assert.match(html, /name="twitter:image:alt" content="VocaHQ: private speech-to-text across the machines you own"/);
+  assert.match(html, /<title>VocaHQ: private speech-to-text on every device you own<\/title>/);
+  assert.match(html, /property="og:title" content="VocaHQ: private speech-to-text on every device you own"/);
+  assert.match(html, /name="twitter:title" content="VocaHQ: private speech-to-text on every device you own"/);
   assert.doesNotMatch(html, /<title>[^<]*—/);
-  assert.match(html, /"name": "VocaGateway", "url": "https:\/\/vocagateway\.vocahq\.com\/"/);
   assert.match(html, /<link rel="canonical" href="https:\/\/vocahq\.com\/"/);
   assert.match(html, /property="og:url" content="https:\/\/vocahq\.com\/"/);
+  assert.match(html, /property="og:image" content="https:\/\/vocahq\.com\/assets\/og\/og-default\.png"/);
   assert.match(html, /name="twitter:card" content="summary_large_image"/);
-  assert.match(html, /application\/ld\+json/);
-  assert.match(html, /"@type": "Organization"/);
-  assert.match(html, /"@type": "ItemList"/);
   assert.match(html, /hello@vocahq\.com/);
   assert.match(html, /href="https:\/\/discord\.gg\/t6muquAJbm"/);
   assert.match(html, /href="https:\/\/x\.com\/vocahq"/);
+  assert.match(html, /href="https:\/\/github\.com\/VocaHQ"/);
+  const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  const types = schema["@graph"].map((node) => node["@type"]);
+  assert.deepEqual(types, ["Organization", "WebSite", "ItemList"]);
+  const items = schema["@graph"][2].itemListElement.map((item) => item.name).sort();
+  assert.deepEqual(items, ["VocaGateway", "VocaLinux", "VocaMac", "VocaPhone", "VocaWin"]);
+  assert.match(html, /"description": "Beta self-hosted gateway for shared compute\."/);
 });
 
-test("keeps the hero platform map navigable", () => {
-  const heroLinks = [...html.matchAll(/class="ecosystem-hotspot[^"]*" href="([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(heroLinks, [
-    "https://vocalinux.com/",
-    "https://vocamac.com/",
-    "https://vocaphone.vocahq.com",
-    "https://vocawin.com/",
-    "https://vocagateway.vocahq.com/"
-  ]);
-  assert.match(html, /<img class="ecosystem-map" src="assets\/illustrations\/voca-ecosystem-map\.png" width="1300" height="1209" alt="[^"]+"/);
-  assert.equal((html.match(/class="ecosystem-hotspot ecosystem-hotspot-/g) ?? []).length, 5);
-  assert.match(css, /\.ecosystem-map\s*\{[^}]*width:\s*100%[^}]*max-width:\s*100%[^}]*height:\s*auto/);
-  assert.doesNotMatch(html, /class="ecosystem-board"[^>]*role="img"/);
-});
-
-test("keeps the social card aligned with the hero ecosystem map", () => {
+test("keeps the social card aligned with its source", () => {
   assert.match(ogSource, /src="\.\.\/\.\.\/illustrations\/voca-ecosystem-map\.png"/);
-  assert.doesNotMatch(ogSource, /class="board"/);
   assert.equal(ogImage.readUInt32BE(16), 1200);
   assert.equal(ogImage.readUInt32BE(20), 630);
-});
-
-test("references only existing local assets", async () => {
-  for (const asset of [...rootAssetPaths, ...cssAssetPaths]) {
-    await access(join(root, asset));
-  }
-  assert.ok(cssAssetPaths.includes("assets/brand/paper-dots.svg"));
-  assert.ok(rootAssetPaths.includes("favicon.ico"));
-  assert.ok(localAssetPaths.includes("assets/illustrations/contribute-flow.svg"));
-  assert.match(html, /contribute-flow\.svg/);
-  assert.doesNotMatch(html, /Not a concept\. A workbench\./i);
-  assert.doesNotMatch(html, /class="evidence-section"/i);
 });
 
 test("credits the grant programs in their own section", () => {
@@ -135,9 +184,11 @@ test("credits the grant programs in their own section", () => {
   assert.match(html, /href="https:\/\/claude\.com\/programs\/startups"[^>]*>[\s\S]{0,120}src="assets\/partners\/anthropic-wordmark\.svg"[^>]*alt="Anthropic"[\s\S]{0,120}Claude Startups/);
   assert.doesNotMatch(html, /footer-support/);
   assert.doesNotMatch(html, /backed by (?:elevenlabs|anthropic|claude)/i);
+  // Both logos are dark artwork: they sit on a fixed light plate in dark mode.
+  assert.match(css, /\.supporter-logo\s*\{[^}]*background:\s*#fffdf7/);
 });
 
-test("has unique ids and resolvable in-page links", () => {
+test("has unique ids, landmarks, and resolvable in-page links", () => {
   assert.equal(new Set(ids).size, ids.length, "duplicate id found");
   for (const hash of internalHashes) {
     assert.ok(ids.includes(hash), `missing in-page target #${hash}`);
@@ -145,44 +196,49 @@ test("has unique ids and resolvable in-page links", () => {
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1, "page must have one h1");
   assert.match(html, /class="skip-link" href="#main"/);
   assert.match(html, /<main id="main">/);
+  assert.match(html, /<header class="menu-bar"/);
+  assert.match(html, /<footer class="site-footer">/);
+  assert.match(html, /<nav id="site-navigation" class="site-nav" aria-label="Main navigation"/);
 });
 
-test("preserves accessible no-script fallbacks and behavior hooks", () => {
-  assert.match(html, /<details\b/g);
-  assert.match(html, /<summary\b/g);
-  assert.match(html, /aria-hidden="true"/);
-  assert.match(html, /data-nav-toggle/);
-  assert.match(html, /data-mobile-nav/);
-  assert.match(script, /Escape/);
-  assert.match(script, /prefers-reduced-motion/);
-  assert.match(script, /matchMedia\("\(min-width: 1040px\)"\)/);
-  assert.match(css, /@media \(min-width: 1040px\)[\s\S]*\.desktop-nav\s*\{\s*display:\s*flex;\s*\}[\s\S]*\.nav-toggle, \.mobile-nav\s*\{\s*display:\s*none;\s*\}/);
-  assert.match(script, /IntersectionObserver/);
-  assert.match(script, /setTimeout\(\(\) => revealItems\.forEach\(reveal\), 800\)/);
+test("keeps accessible no-script fallbacks and behaviour hooks", () => {
+  assert.ok((html.match(/<details\b/g) ?? []).length >= 6, "FAQ uses native details");
+  assert.match(html, /<div class="faq-list">\s*<details open>/);
+  assert.match(html, /class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation" data-menu-toggle/);
+  assert.match(script, /event\.key === "Escape"/);
+  assert.match(script, /returnFocus: true/);
+  assert.match(script, /menuToggle\.focus\(\)/);
+  assert.match(script, /prefers-reduced-motion: reduce/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+  // Pause motion: a real toggle, shown only when motion can run.
+  assert.match(html, /class="motion-toggle" type="button" aria-pressed="false" data-motion-toggle hidden/);
+  assert.match(script, /toggle\.hidden = false/);
+  // The device rail only exists once script can drive it, and the other
+  // panels start hidden, so no button is ever dead.
+  assert.match(html, /data-device-rail hidden>/);
+  const panels = [...html.matchAll(/<figure [^>]*data-device-panel[^>]*>/g)].map((match) => match[0]);
+  assert.equal(panels.length, 5);
+  assert.ok(!/\shidden>/.test(panels[0]), "first panel shows without script");
+  for (const panel of panels.slice(1)) assert.match(panel, /\shidden>$/);
+  const buttons = [...html.matchAll(/aria-controls="(demo-[a-z]+)" data-device-button/g)].map((match) => match[1]);
+  assert.deepEqual(buttons, ["demo-mac", "demo-android", "demo-iphone", "demo-linux", "demo-windows"]);
+  assert.match(script, /tourStopped = true/);
 });
 
-test("keeps the three numbered stories in normal flow", () => {
+test("keeps the three how-it-works steps in normal flow", () => {
   assert.equal((html.match(/data-flow-story/g) ?? []).length, 3);
-  assert.equal((html.match(/class="story-index"/g) ?? []).length, 3);
-  assert.doesNotMatch(css, /\.story-index\s*\{[^}]*position\s*:\s*absolute/i);
-  assert.match(css, /\.story-row\s*\{[^}]*display\s*:\s*grid/i);
+  assert.equal((html.match(/<p class="step-n">0[123]<\/p>/g) ?? []).length, 3);
+  assert.doesNotMatch(css, /\.step(?:-n)?\s*\{[^}]*position\s*:\s*absolute/i);
 });
 
 test("keeps the visual and hosting boundaries explicit", () => {
   assert.doesNotMatch(css, /gradient/i);
+  assert.doesNotMatch(html, /gradient\(/i);
   assert.doesNotMatch(html, /netlify|vercel|cloudflare pages/i);
-  assert.match(html, /github\.com\/VocaHQ\/vocawin"/);
-  assert.match(css, /prefers-reduced-motion/);
-  assert.match(css, /overflow-x:\s*hidden/);
-});
-
-test("keeps the contribution illustration stable and fully framed", () => {
-  assert.match(contributionArt, /preserveAspectRatio="xMidYMid meet"/);
-  assert.match(contributionArt, /style="overflow: visible"/);
-  assert.doesNotMatch(contributionArt, /@keyframes float|class="float/);
-  assert.match(contributionArt, /<g transform="rotate\(4 515 126\)">[\s\S]*ready for review/);
-  assert.doesNotMatch(contributionArt, /<text[^>]+transform=[^>]*>ready for review/);
-  assert.doesNotMatch(contributionArt, /OPEN SOURCE/);
-  assert.match(html, /class="contribute-stamp"[\s\S]*BUILT IN PUBLIC/);
-  assert.match(contributionArt, /ship the idea/);
+  assert.match(css, /@media \(prefers-color-scheme: dark\)/);
+  assert.match(css, /overflow-x:\s*(?:hidden|clip)/);
+  // Marks are drawn with currentColor so no icon vanishes on the dark theme.
+  const sprite = html.match(/<svg class="mark-sprite"[\s\S]*?<\/svg>/)[0];
+  assert.doesNotMatch(sprite, /fill="#/);
+  assert.doesNotMatch(html, /<img[^>]+src="assets\/icons\//);
 });
