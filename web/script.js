@@ -382,6 +382,17 @@
   let tourTimer = 0;
   let tourStopped = false;
 
+  // Under the clip: where to get the app for the device on show, and its
+  // source. Without JavaScript every row is listed.
+  const getRows = [...document.querySelectorAll("[data-get-for]")];
+  function showGet(device) {
+    if (!device) return;
+    for (const row of getRows) {
+      row.hidden = !row.dataset.getFor.split(" ").includes(device);
+      for (const link of row.querySelectorAll("[data-get-only]")) link.hidden = link.dataset.getOnly !== device;
+    }
+  }
+
   function showDevice(index) {
     current = (index + buttons.length) % buttons.length;
     buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === current)));
@@ -396,6 +407,7 @@
     if (panel && stage) stage.dataset.device = panel.dataset.device || "";
     if (panel && whereLabel && panel.dataset.where) whereLabel.textContent = panel.dataset.where;
     if (stage) stage.toggleAttribute("data-other-sentence", Boolean(panel?.hasAttribute("data-other-sentence")));
+    showGet(panel?.dataset.device);
     const video = panel?.querySelector("video");
     if (video) {
       video.currentTime = 0;
@@ -417,6 +429,7 @@
 
   if (stage && rail && buttons.length && panels.every(Boolean)) {
     rail.hidden = false;
+    showGet(panels[current]?.dataset.device);
     buttons.forEach((button, index) => {
       button.addEventListener("click", () => {
         tourStopped = true;
