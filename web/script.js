@@ -161,32 +161,55 @@
       ? [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(word)].map((part) => part.segment)
       : Array.from(word);
 
+  // Each letter is its own span so it can ease in (rise, unblur) and ease
+  // out (lift, fade). Typing speed wobbles a little, like a person typing.
+  const wobble = (base) => base * (0.72 + Math.random() * 0.56);
+
   function vocaTyper(text, { onPhase = () => {}, hold = 2400 } = {}) {
     let timer = 0;
     let index = 0;
     let running = false;
     const step = (fn, delay) => { timer = window.setTimeout(fn, delay); };
+    const letter = (grapheme) => {
+      const span = document.createElement("span");
+      span.className = "type-letter";
+      span.textContent = grapheme;
+      return span;
+    };
+    const spell = (word) => {
+      text.replaceChildren(...graphemes(word).map(letter));
+    };
 
     function cycle() {
       const next = vocaWords[(index + 1) % vocaWords.length];
       const target = graphemes(next[0]);
-      let shown = graphemes(vocaWords[index][0]);
       let typed = 0;
+      let erased = 0;
       const erase = () => {
-        shown = shown.slice(0, -1);
-        text.textContent = shown.join("");
-        if (shown.length) step(erase, 60);
-        else step(type, 420);
+        const live = [...text.querySelectorAll(".type-letter:not(.is-out)")];
+        const last = live.at(-1);
+        if (last) {
+          last.classList.add("is-out");
+          window.setTimeout(() => last.remove(), 220);
+          erased += 1;
+          // Erasing speeds up as it goes, like a held Backspace.
+          step(erase, Math.max(38, 95 - erased * 16));
+        } else {
+          step(type, 460);
+        }
       };
       const type = () => {
         if (typed === 0) {
+          text.replaceChildren();
           text.lang = next[1];
           onPhase("type", next[1]);
         }
+        const span = letter(target[typed]);
+        span.classList.add("is-in");
+        text.append(span);
         typed += 1;
-        text.textContent = target.slice(0, typed).join("");
         if (typed < target.length) {
-          step(type, 150);
+          step(type, wobble(165));
         } else {
           index = (index + 1) % vocaWords.length;
           onPhase("hold", next[1]);
@@ -195,7 +218,7 @@
       };
       step(() => {
         onPhase("listen", next[1]);
-        erase();
+        step(erase, 380);
       }, hold);
     }
 
@@ -203,6 +226,7 @@
       update(on) {
         if (on && !running) {
           running = true;
+          spell(vocaWords[index][0]);
           onPhase("hold", vocaWords[index][1]);
           cycle();
         } else if (!on && running) {
@@ -214,6 +238,65 @@
           onPhase("rest", "en");
         }
       },
+    };
+  }
+
+  // The mic's rings breathe out and in while it listens, then settle back
+  // from wherever they are instead of snapping.
+  function micRings(svg) {
+    const rings = svg ? [...svg.querySelectorAll(".mark-ring")] : [];
+    let playing = [];
+    return (on) => {
+      if (!rings.length || typeof rings[0].animate !== "function") return;
+      if (on && !playing.length) {
+        playing = rings.map((ring, side) =>
+          ring.animate(
+            [
+              { transform: "translateX(0)", opacity: 1 },
+              { transform: `translateX(${side ? 16 : -16}px)`, opacity: 0.3 },
+            ],
+            { duration: 640, iterations: Infinity, direction: "alternate", easing: "cubic-bezier(0.45, 0, 0.55, 1)" },
+          ),
+        );
+      } else if (!on && playing.length) {
+        for (const animation of playing) {
+          const ring = animation.effect.target;
+          const { transform, opacity } = getComputedStyle(ring);
+          animation.cancel();
+          ring.animate(
+            [{ transform: transform === "none" ? "translateX(0)" : transform, opacity }, { transform: "translateX(0)", opacity: 1 }],
+            { duration: 420, easing: "cubic-bezier(0.22, 0.8, 0.24, 1)" },
+          );
+        }
+        playing = [];
+      }
+    };
+  }
+
+  // A highlight glides to the language being typed.
+  function chipGlider(list) {
+    if (!list) return () => {};
+    const glide = document.createElement("li");
+    glide.className = "lang-glide";
+    list.prepend(glide);
+    let current = null;
+    const place = () => {
+      if (!current) return;
+      glide.style.width = `${current.offsetWidth}px`;
+      glide.style.height = `${current.offsetHeight}px`;
+      glide.style.transform = `translate(${current.offsetLeft}px, ${current.offsetTop}px)`;
+    };
+    window.addEventListener("resize", place);
+    return (lang) => {
+      const chip = lang ? list.querySelector(`[data-lang="${lang}"]`) : null;
+      const first = !current;
+      for (const node of list.querySelectorAll("li[data-lang]")) node.classList.toggle("is-current", node === chip);
+      current = chip;
+      list.classList.toggle("is-gliding", Boolean(chip));
+      if (!chip) return;
+      if (first) glide.classList.add("no-move");
+      place();
+      if (first) requestAnimationFrame(() => glide.classList.remove("no-move"));
     };
   }
 
@@ -238,16 +321,17 @@
     };
     pinWidth();
     document.fonts?.ready.then(pinWidth);
+    const rings = micRings(heroWord.querySelector(".wordmark-mark"));
+    const chips = chipGlider(heroLangs);
     typers.push({
       node: heroWord,
       typer: vocaTyper(heroText, {
         onPhase(phase, lang) {
           heroWord.dataset.phase = phase;
+          rings(phase === "listen");
           // While it listens the old word is still being erased: keep its chip.
           if (phase === "listen") return;
-          for (const chip of heroLangs?.children ?? []) {
-            chip.classList.toggle("is-current", phase !== "rest" && chip.dataset.lang === lang);
-          }
+          chips(phase === "rest" ? null : lang);
         },
       }),
     });
